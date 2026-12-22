@@ -43,8 +43,6 @@ const NavBar = () => {
 
 interface HeaderProps {
   fullWidth?: boolean
-  // Passed by Container, currently not rendered
-  navBarTitle?: string | null
 }
 
 const useSticky = !BLOG.autoCollapsedNavBar

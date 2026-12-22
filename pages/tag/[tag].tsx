@@ -1,10 +1,17 @@
-import { getAllPostsList, getAllTagsFromPosts } from '@/lib/notion'
-import SearchLayout from '@/layouts/search'
+import type { GetServerSideProps, PageConfig } from 'next'
 import BLOG from '@/blog.config'
+import SearchLayout from '@/layouts/search'
 import { useLocale } from '@/lib/locale'
-import { PageConfig } from 'next'
+import { getAllPostsList, getAllTagsFromPosts, type Post } from '@/lib/notion'
+import { cachePage } from '@/lib/response'
 
-export default function Tag({ tags, posts, currentTag }) {
+interface TagProps {
+  tags: Record<string, number>
+  posts: Post[]
+  currentTag: string
+}
+
+export default function Tag({ tags, posts, currentTag }: TagProps) {
   const locale = useLocale()
 
   return (
@@ -21,21 +28,19 @@ export const config: PageConfig = {
   runtime: 'experimental-edge'
 }
 
-export async function getServerSideProps({ params, res }) {
-  const currentTag = params.tag?.toLowerCase()
-  const posts = await getAllPostsList({ includePages: false })
-  const tags = getAllTagsFromPosts(posts)
-  const filteredPosts = posts.filter((post) =>
-    post.tags.some((tag) => tag.toLowerCase() === currentTag)
-  )
-  res.setHeader(
-    'Cache-Control',
-    'public, s-maxage=10, stale-while-revalidate=59'
-  )
+export const getServerSideProps: GetServerSideProps<TagProps> = async ({
+  params,
+  res
+}) => {
+  const currentTag = (params.tag as string).toLowerCase()
+  const posts = await getAllPostsList()
+  cachePage(res)
   return {
     props: {
-      tags,
-      posts: filteredPosts,
+      tags: getAllTagsFromPosts(posts),
+      posts: posts.filter((post) =>
+        post.tags.some((tag) => tag.toLowerCase() === currentTag)
+      ),
       currentTag
     }
   }

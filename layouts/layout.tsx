@@ -10,6 +10,7 @@ import dynamic from 'next/dynamic'
 import BLOG from '@/blog.config'
 import { useLocale } from '@/lib/locale'
 import type { PageMeta, Post } from '@/lib/notion'
+import { siteUrl } from '@/lib/url'
 import { formatDate, mapPageUrl } from '@/lib/utils'
 import { useRouter } from 'next/router'
 import PostActions from '@/components/PostActions'
@@ -84,12 +85,12 @@ const Layout: React.FC<LayoutProps> = ({
 
   return (
     <Container
-      layout='blog'
+      url={siteUrl(frontMatter.slug)}
       title={frontMatter.title}
       description={frontMatter.summary}
       coverImage={coverImage}
-      // date={new Date(frontMatter.publishedAt).toISOString()}
-      type='article'
+      type={frontMatter.type === 'Page' ? 'website' : 'article'}
+      publishedTime={frontMatter.date}
       fullWidth={fullWidth}
     >
       <div className='flex flex-row'>

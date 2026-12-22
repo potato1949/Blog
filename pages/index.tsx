@@ -1,43 +1,18 @@
-import Container from '@/components/Container'
-import BlogPost from '@/components/BlogPost'
-import Pagination from '@/components/Pagination'
+import type { GetServerSideProps, PageConfig } from 'next'
 import { getAllPostsList } from '@/lib/notion'
-import BLOG from '@/blog.config'
-import { PageConfig } from 'next'
+import { paginate, type PostPage } from '@/lib/pagination'
+import { cachePage } from '@/lib/response'
+
+export { default } from '@/layouts/postList'
 
 export const config: PageConfig = {
   runtime: 'experimental-edge'
 }
 
-export async function getServerSideProps({ res }) {
-  const posts = await getAllPostsList({ includePages: false })
-  const postsToShow = posts.slice(0, BLOG.postsPerPage)
-  const totalPosts = posts.length
-  const showNext = totalPosts > BLOG.postsPerPage
-
-  res.setHeader(
-    'Cache-Control',
-    'public, s-maxage=10, stale-while-revalidate=59'
-  )
-
-  return {
-    props: {
-      page: 1, // current page is 1
-      postsToShow,
-      showNext
-    }
-  }
+export const getServerSideProps: GetServerSideProps<PostPage> = async ({
+  res
+}) => {
+  const posts = await getAllPostsList()
+  cachePage(res)
+  return { props: paginate(posts, 1) }
 }
-
-const Blog = ({ postsToShow, page, showNext }) => {
-  return (
-    <Container title={BLOG.title} description={BLOG.description}>
-      {postsToShow.map((post) => (
-        <BlogPost key={post.id} post={post} />
-      ))}
-      {showNext && <Pagination page={page} showNext={showNext} />}
-    </Container>
-  )
-}
-
-export default Blog

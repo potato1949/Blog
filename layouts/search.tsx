@@ -3,6 +3,7 @@ import BlogPost from '@/components/BlogPost'
 import Container from '@/components/Container'
 import Tags from '@/components/Tags'
 import type { Post } from '@/lib/notion'
+import { siteUrl } from '@/lib/url'
 
 /** How many posts the search page lists before anything is typed */
 const INITIAL_POSTS = 20
@@ -45,7 +46,11 @@ const SearchLayout: FC<SearchLayoutProps> = ({
   }, [isTagPage, tags, currentTag])
 
   return (
-    <Container title={title}>
+    <Container
+      title={title}
+      url={isTagPage ? siteUrl('tag', currentTag) : siteUrl('search')}
+      noindex={!isTagPage}
+    >
       {!isTagPage && (
         <div className='relative'>
           <input

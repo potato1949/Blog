@@ -8,6 +8,7 @@ import {
   type PageMeta,
   type Post
 } from '@/lib/notion'
+import { cachePage } from '@/lib/response'
 
 interface BlogPostProps extends PageMeta {
   post: Post
@@ -36,10 +37,7 @@ export const getServerSideProps: GetServerSideProps<BlogPostProps> = async ({
 
   const blockMap = await getPostBlocks(post.id)
 
-  res.setHeader(
-    'Cache-Control',
-    'public, s-maxage=10, stale-while-revalidate=59'
-  )
+  cachePage(res)
 
   return {
     props: { post, blockMap, ...getPageMeta(blockMap, post.id) }
