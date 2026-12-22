@@ -36,14 +36,6 @@ const nextConfig = {
     dirs: ['components', 'layouts', 'lib', 'pages'],
     ignoreDuringBuilds: true
   },
-  webpack(config) {
-    config.module.rules.push({
-      test: /\.svg$/,
-      use: ['@svgr/webpack']
-    })
-
-    return config
-  },
   async headers() {
     return [
       {

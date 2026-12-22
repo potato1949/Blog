@@ -68,7 +68,7 @@ const Layout: React.FC<LayoutProps> = ({
 }) => {
   const locale = useLocale()
   const router = useRouter()
-  const { theme } = useTheme()
+  const { resolvedTheme } = useTheme()
   const date = formatDate(frontMatter.date)
 
   const components = useMemo(
@@ -134,7 +134,7 @@ const Layout: React.FC<LayoutProps> = ({
                 components={components}
                 mapPageUrl={mapPageUrl}
                 rootDomain={new URL(BLOG.link)?.host}
-                darkMode={theme === 'dark'}
+                darkMode={resolvedTheme === 'dark'}
                 pageAside={false}
               />
             </div>
