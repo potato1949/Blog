@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import type { AppProps } from 'next/app'
 import Router from 'next/router'
 import 'nprogress/nprogress.css'
 import NProgress from 'nprogress'
@@ -7,7 +8,6 @@ import 'react-notion-x/src/styles.css'
 import 'katex/dist/katex.min.css'
 import '@/styles/globals.css'
 import '@/styles/notion.css'
-import '@/styles/gitalk.css'
 import BLOG from '@/blog.config'
 import dynamic from 'next/dynamic'
 import { ThemeProvider } from 'next-themes'
@@ -18,7 +18,10 @@ const Ackee = dynamic(() => import('@/components/Ackee'), { ssr: false })
 const Gtag = dynamic(() => import('@/components/Gtag'), { ssr: false })
 const Cnzz = dynamic(() => import('@/components/Cnzz'), { ssr: false })
 
-function MyApp({ Component, pageProps }) {
+// next-themes calls the "follow the OS" mode 'system'
+const defaultTheme = BLOG.appearance === 'auto' ? 'system' : BLOG.appearance
+
+function MyApp({ Component, pageProps }: AppProps) {
   useEffect(() => {
     const handleRouteStart = () => NProgress.start()
     const handleRouteDone = () => NProgress.done()
@@ -51,7 +54,7 @@ function MyApp({ Component, pageProps }) {
             <Cnzz />
           )}
 
-          <ThemeProvider attribute='class'>
+          <ThemeProvider attribute='class' defaultTheme={defaultTheme}>
             <Component {...pageProps} />
           </ThemeProvider>
         </>
