@@ -18,6 +18,14 @@ export function Equation({
   return <span dangerouslySetInnerHTML={{ __html: html }} />
 }
 
+/** 指向其它 Notion 页面的链接改为 /<页面 ID>，由文章页跳转到对应的网址 */
+function toHref(item: RichTextItemResponse): string | null {
+  if (item.type === 'mention' && item.mention.type === 'page') {
+    return `/${item.mention.page.id.replaceAll('-', '')}`
+  }
+  return item.href
+}
+
 function RichTextItem({ item }: { item: RichTextItemResponse }) {
   const { bold, italic, strikethrough, underline, code } = item.annotations
 
@@ -32,12 +40,8 @@ function RichTextItem({ item }: { item: RichTextItemResponse }) {
   if (italic) node = <em>{node}</em>
   if (strikethrough) node = <s>{node}</s>
   if (underline) node = <u>{node}</u>
-  // 指向其它 Notion 页面的链接是相对地址
-  if (item.href) {
-    node = (
-      <a href={URL.parse(item.href, 'https://www.notion.so')?.href}>{node}</a>
-    )
-  }
+  const href = toHref(item)
+  if (href) node = <a href={href}>{node}</a>
   return node
 }
 

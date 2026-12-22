@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { Blocks } from '@/components/blocks'
 import { getBlocks, getPost } from '@/lib/notion'
 import { absoluteUrl, site } from '@/site.config'
@@ -14,9 +14,20 @@ export const revalidate = 60
 /** 构建时不生成文章，第一次访问时生成并缓存 */
 export const generateStaticParams = () => []
 
+/** 中文网址传进来时是编码过的。含 % 的网址可能已经解码，这时保持原样 */
+function decode(slug: string) {
+  try {
+    return decodeURIComponent(slug)
+  } catch {
+    return slug
+  }
+}
+
 async function loadPost({ params }: Props) {
-  const { slug } = await params
-  return (await getPost(decodeURIComponent(slug))) ?? notFound()
+  const slug = decode((await params).slug)
+  const post = (await getPost(slug)) ?? notFound()
+  if (post.slug !== slug) permanentRedirect(`/${encodeURIComponent(post.slug)}`)
+  return post
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {

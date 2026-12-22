@@ -8,6 +8,7 @@ import {
   type BlockObjectResponse,
   type PageObjectResponse
 } from '@notionhq/client'
+import pLimit from 'p-limit'
 import { cache } from 'react'
 
 export interface Post {
@@ -27,9 +28,19 @@ type Property = PageObjectResponse['properties'][string]
 
 const notion = new Client({
   auth: process.env.NOTION_ACCESS_TOKEN,
+  retry: { maxRetries: 6 },
+  // 渲染期间相同的请求会被合并，重试时只会拿到上一次的失败结果。传入 signal 可以关闭合并
+  fetch: (url, init) =>
+    fetch(url, {
+      ...init,
+      signal: new AbortController().signal
+    } as RequestInit),
   // 本地测试时可以指向模拟接口，不设置则使用官方地址
   baseUrl: process.env.NOTION_API_BASE_URL || undefined
 })
+
+// Notion 平均每秒只允许约 3 次请求，嵌套内容多的文章要排队读取
+const limit = pLimit(3)
 
 /** 读取文字类属性，单选和状态取选项名 */
 function readText(property?: Property): string {
@@ -94,15 +105,20 @@ export const getPosts = cache(async (): Promise<Post[]> => {
     .sort((a, b) => b.date.localeCompare(a.date))
 })
 
-export async function getPost(slug: string): Promise<Post | undefined> {
-  return (await getPosts()).find((post) => post.slug === slug)
+/** 按网址查找，也接受页面 ID，因为 Notion 里文章之间的链接用的是 ID */
+export async function getPost(slugOrId: string): Promise<Post | undefined> {
+  const posts = await getPosts()
+  return (
+    posts.find(({ slug }) => slug === slugOrId) ??
+    posts.find(({ id }) => id.replaceAll('-', '') === slugOrId)
+  )
 }
 
 /** 读取页面正文，包含所有嵌套的块 */
 export async function getBlocks(parentId: string): Promise<Block[]> {
-  const blocks = await collectPaginatedAPI(notion.blocks.children.list, {
-    block_id: parentId
-  })
+  const blocks = await limit(() =>
+    collectPaginatedAPI(notion.blocks.children.list, { block_id: parentId })
+  )
 
   return Promise.all(
     blocks.filter(isFullBlock).map(async (block) => ({

@@ -47,13 +47,18 @@ describe('Blocks', () => {
       rich_text: [
         text('<i>', { bold: true, code: true }),
         text('link', {}, 'https://example.com/'),
-        text('page', {}, '/abc')
+        text('page', {}, '/abc'),
+        {
+          ...text('mention', {}, 'https://www.notion.so/ab12'),
+          type: 'mention',
+          mention: { type: 'page', page: { id: 'ab-12' } }
+        }
       ]
     })
     expect(render(paragraph)).toBe(
       '<p><strong><code>&lt;i&gt;</code></strong>' +
         '<a href="https://example.com/">link</a>' +
-        '<a href="https://www.notion.so/abc">page</a></p>'
+        '<a href="/abc">page</a><a href="/ab12">mention</a></p>'
     )
   })
 
