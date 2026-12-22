@@ -1,7 +1,7 @@
 {
   "name": "blog",
   "version": "1.3.0",
-  "homepage": "https://www.rustc.cloud",
+  "homepage": "https://www.vicya.com",
   "license": "MIT",
   "packageManager": "pnpm@9.1.4",
   "engines": {
@@ -9,10 +9,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/ycjcl868/blog.git"
+    "url": "https://github.com/potato1949/Blog.git"
   },
   "author": {
-    "name": "ycjcl868"
+    "name": "potato1949"
   },
   "scripts": {
     "dev": "next dev",
@@ -70,7 +70,6 @@
     "vitest": "^3"
   },
   "bugs": {
-    "url": "https://github.com/ycjcl868/blog/issues",
-    "email": "chaolinjin@gmail.com"
+    "url": "https://github.com/potato1949/Blog/issues"
   }
 }
