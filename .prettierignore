@@ -1,10 +1,4 @@
-.snapshots/
-build/
-dist/
-node_modules/
-.next/
-.vercel/
-
-.demo/
-.renderer/
+.next
+.claude
 pnpm-lock.yaml
+next-env.d.ts

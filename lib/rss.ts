@@ -1,35 +1,36 @@
-import { Feed } from 'feed'
-import BLOG from '@/blog.config'
-import type { Post } from '@/lib/notion'
-import { siteUrl } from '@/lib/url'
+import { absoluteUrl, site } from '@/site.config'
+import type { Post } from './notion'
 
-export function generateRss(posts: Post[]): string {
-  const year = new Date().getFullYear()
-  const feed = new Feed({
-    title: BLOG.title,
-    description: BLOG.description,
-    id: `${siteUrl()}/`,
-    link: `${siteUrl()}/`,
-    language: BLOG.lang,
-    favicon: `${BLOG.link}/favicon.png`,
-    copyright: `All rights reserved ${year}, ${BLOG.author}`,
-    author: {
-      name: BLOG.author,
-      email: BLOG.email,
-      link: BLOG.link
-    }
-  })
-  posts.forEach((post) => {
-    const date = new Date(post.date)
-    feed.addItem({
-      title: post.title,
-      // DO NOT CHANGE: readers use it to tell which posts they have already
-      // seen. It's not encoded, unlike the link.
-      id: `${BLOG.link}/${post.slug}`,
-      link: siteUrl(post.slug),
-      description: post.summary,
-      date: Number.isNaN(date.getTime()) ? undefined : date
-    })
-  })
-  return feed.rss2()
+const entities: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&apos;'
 }
+
+const escapeXml = (text: string) =>
+  text.replace(/[&<>"']/g, (char) => entities[char])
+
+const toItem = ({ title, slug, summary, date }: Post) => `
+    <item>
+      <title>${escapeXml(title)}</title>
+      <link>${escapeXml(absoluteUrl(slug))}</link>
+      <guid isPermaLink="false">${escapeXml(`${site.url}/${slug}`)}</guid>
+      <pubDate>${new Date(date).toUTCString()}</pubDate>
+      <description>${escapeXml(summary)}</description>
+    </item>`
+
+// guid 用来判断文章是否读过，不要改动它的格式，否则订阅者会看到重复的文章
+export const generateRss = (
+  posts: Post[]
+) => `<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0">
+  <channel>
+    <title>${escapeXml(site.title)}</title>
+    <link>${site.url}/</link>
+    <description>${escapeXml(site.description)}</description>
+    <language>${site.lang}</language>${posts.map(toItem).join('')}
+  </channel>
+</rss>
+`

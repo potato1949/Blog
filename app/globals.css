@@ -1,0 +1,284 @@
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#fff, #161616);
+  --text: light-dark(#1c1c1c, #dadada);
+  --muted: light-dark(#6b6b6b, #979797);
+  --line: light-dark(#c4c4c4, #555);
+  --surface: light-dark(#f5f5f5, #212121);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 40px 20px 56px;
+  background: var(--background);
+  color: var(--text);
+  font:
+    17px/1.8 system-ui,
+    -apple-system,
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  overflow-wrap: break-word;
+}
+
+a {
+  color: inherit;
+  text-decoration: underline 1px var(--line);
+  text-underline-offset: 5px;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+a:focus-visible {
+  outline: 2px solid;
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  line-height: 1.4;
+}
+
+h1 {
+  font-size: 30px;
+}
+
+time,
+footer {
+  color: var(--muted);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+footer {
+  display: flex;
+  gap: 16px;
+  margin-top: 64px;
+}
+
+/* 首页 */
+
+header {
+  margin-bottom: 36px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+header p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.posts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.posts li {
+  display: flex;
+  gap: 24px;
+  align-items: baseline;
+  padding: 5px 0;
+}
+
+.posts time {
+  flex: none;
+}
+
+/* 文章 */
+
+article h1 {
+  margin: 32px 0 4px;
+}
+
+.content {
+  margin-top: 32px;
+}
+
+.content :is(p, li, blockquote, aside, summary, td, th) {
+  /* 保留 Notion 里的手动换行 */
+  white-space: pre-wrap;
+}
+
+.content :is(p, ul, ol, details) {
+  margin: 18px 0;
+}
+
+.content :is(blockquote, aside, figure, .table, .columns) {
+  margin: 24px 0;
+}
+
+.content :is(li, blockquote, aside) > :is(ul, ol, p) {
+  margin: 4px 0;
+}
+
+.content :is(ul, ol) {
+  padding-left: 1.4em;
+}
+
+.content .todo {
+  padding: 0;
+  list-style: none;
+}
+
+.content :is(h2, h3, h4, h5) {
+  margin: 36px 0 12px;
+  scroll-margin-top: 16px;
+}
+
+.content h2 {
+  font-size: 22px;
+}
+
+.content h3 {
+  font-size: 19px;
+}
+
+.content :is(h4, h5) {
+  font-size: 17px;
+}
+
+.content summary {
+  cursor: pointer;
+}
+
+.content summary :is(h2, h3, h4, h5) {
+  display: inline;
+}
+
+.content blockquote {
+  padding-left: 18px;
+  border-left: 2px solid var(--line);
+  color: var(--muted);
+}
+
+.content aside {
+  padding: 14px 18px;
+  background: var(--surface);
+}
+
+.content hr {
+  margin: 36px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.content code {
+  font:
+    0.88em/1.7 ui-monospace,
+    Consolas,
+    Menlo,
+    monospace;
+}
+
+.content :not(pre) > code {
+  padding: 2px 5px;
+  background: var(--surface);
+}
+
+.content pre {
+  margin: 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  /* 覆盖高亮主题自带的背景色 */
+  background: var(--surface) !important;
+}
+
+.content :is(img, video, iframe) {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.content iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+
+.content audio {
+  width: 100%;
+}
+
+.content figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 15px;
+  text-align: center;
+}
+
+.table {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  font-size: 16px;
+}
+
+th,
+td {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.columns {
+  display: flex;
+  gap: 24px;
+}
+
+.columns > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.columns > div > :first-child {
+  margin-top: 0;
+}
+
+math[display='block'] {
+  margin: 24px 0;
+  overflow-x: auto;
+}
+
+@media (max-width: 520px) {
+  body {
+    padding-top: 28px;
+    font-size: 16px;
+  }
+
+  article h1 {
+    font-size: 26px;
+  }
+
+  .posts li {
+    display: block;
+    padding: 9px 0;
+  }
+
+  .posts time {
+    display: block;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .columns {
+    display: block;
+  }
+}
