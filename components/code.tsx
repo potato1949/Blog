@@ -22,7 +22,8 @@ export async function Code({
   const name = aliases[language] ?? language
   const html = await codeToHtml(code, {
     lang: name in bundledLanguages ? name : 'text',
-    themes: { light: 'min-light', dark: 'min-dark' },
+    // 这两个主题的注释颜色也足够清楚
+    themes: { light: 'github-light-default', dark: 'github-dark-default' },
     defaultColor: 'light-dark()'
   })
   return <div className='code' dangerouslySetInnerHTML={{ __html: html }} />

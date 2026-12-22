@@ -5,6 +5,11 @@
   --muted: light-dark(#6b6b6b, #979797);
   --line: light-dark(#c4c4c4, #555);
   --surface: light-dark(#f5f5f5, #212121);
+
+  /* 正文 1rem = 17px，手机上 16px。其余字号都按比例缩放：
+     h1 1.625、h2 1.3、h3 1.125、h4 和 h5 1、次要文字 0.875 */
+  --small: 0.875rem;
+  font-size: 106.25%;
 }
 
 * {
@@ -12,13 +17,13 @@
 }
 
 body {
-  max-width: 44rem;
+  max-width: 42rem;
   margin: 0 auto;
-  padding: 40px 20px 56px;
+  padding: 2.5rem 1.25rem 3rem;
   background: var(--background);
   color: var(--text);
   font:
-    17px/1.8 system-ui,
+    1rem/1.8 system-ui,
     -apple-system,
     'PingFang SC',
     'Microsoft YaHei',
@@ -50,35 +55,36 @@ h5 {
 }
 
 h1 {
-  font-size: 30px;
+  margin: 0;
+  font-size: 1.625rem;
 }
 
 time,
 footer {
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--small);
   font-variant-numeric: tabular-nums;
 }
 
 footer {
   display: flex;
-  gap: 16px;
-  margin-top: 64px;
+  gap: 1rem;
+  margin-top: 3.5rem;
+}
+
+/* 加大手机上的点按范围 */
+footer a {
+  padding: 0.5rem 0;
 }
 
 /* 首页 */
 
 header {
-  margin-bottom: 36px;
-}
-
-header h1 {
-  margin: 0;
-  font-size: 24px;
+  margin-bottom: 2rem;
 }
 
 header p {
-  margin: 4px 0 0;
+  margin: 0.25rem 0 0;
   color: var(--muted);
 }
 
@@ -90,9 +96,9 @@ header p {
 
 .posts li {
   display: flex;
-  gap: 24px;
+  gap: 1.5rem;
   align-items: baseline;
-  padding: 5px 0;
+  padding: 0.3rem 0;
 }
 
 .posts time {
@@ -102,11 +108,11 @@ header p {
 /* 文章 */
 
 article h1 {
-  margin: 32px 0 4px;
+  margin: 2rem 0 0.25rem;
 }
 
 .content {
-  margin-top: 32px;
+  margin-top: 2rem;
 }
 
 .content :is(p, li, blockquote, aside, summary, td, th) {
@@ -115,15 +121,15 @@ article h1 {
 }
 
 .content :is(p, ul, ol, details) {
-  margin: 18px 0;
+  margin: 1rem 0;
 }
 
 .content :is(blockquote, aside, figure, .table, .columns) {
-  margin: 24px 0;
+  margin: 1.5rem 0;
 }
 
 .content :is(li, blockquote, aside) > :is(ul, ol, p) {
-  margin: 4px 0;
+  margin: 0.25rem 0;
 }
 
 .content :is(ul, ol) {
@@ -136,20 +142,25 @@ article h1 {
 }
 
 .content :is(h2, h3, h4, h5) {
-  margin: 36px 0 12px;
-  scroll-margin-top: 16px;
+  margin: 1.75rem 0 0.5rem;
+  scroll-margin-top: 1rem;
 }
 
 .content h2 {
-  font-size: 22px;
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.3rem;
 }
 
 .content h3 {
-  font-size: 19px;
+  font-size: 1.125rem;
 }
 
 .content :is(h4, h5) {
-  font-size: 17px;
+  font-size: 1rem;
+}
+
+.content h5 {
+  color: var(--muted);
 }
 
 .content summary {
@@ -160,39 +171,44 @@ article h1 {
   display: inline;
 }
 
+/* 折叠的标题和普通标题上方留白一致 */
+.content details:has(> summary > :is(h2, h3, h4, h5)) {
+  margin-top: 1.75rem;
+}
+
 .content blockquote {
-  padding-left: 18px;
+  padding-left: 1rem;
   border-left: 2px solid var(--line);
   color: var(--muted);
 }
 
 .content aside {
-  padding: 14px 18px;
+  padding: 0.75rem 1rem;
   background: var(--surface);
 }
 
 .content hr {
-  margin: 36px 0;
+  margin: 2.5rem 0;
   border: 0;
   border-top: 1px solid var(--line);
 }
 
 .content code {
   font:
-    0.88em/1.7 ui-monospace,
+    0.875em/1.7 ui-monospace,
     Consolas,
     Menlo,
     monospace;
 }
 
 .content :not(pre) > code {
-  padding: 2px 5px;
+  padding: 0.125em 0.35em;
   background: var(--surface);
 }
 
 .content pre {
   margin: 0;
-  padding: 16px 18px;
+  padding: 0.875rem 1rem;
   overflow-x: auto;
   /* 覆盖高亮主题自带的背景色 */
   background: var(--surface) !important;
@@ -215,9 +231,9 @@ article h1 {
 }
 
 .content figcaption {
-  margin-top: 8px;
+  margin-top: 0.5rem;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--small);
   text-align: center;
 }
 
@@ -227,12 +243,14 @@ article h1 {
 
 table {
   border-collapse: collapse;
-  font-size: 16px;
+  font-size: var(--small);
 }
 
 th,
 td {
-  padding: 6px 12px;
+  /* 列多时横向滚动，不把文字挤成竖排 */
+  min-width: 5.5em;
+  padding: 0.4em 0.75em;
   border: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
@@ -240,7 +258,7 @@ td {
 
 .columns {
   display: flex;
-  gap: 24px;
+  gap: 1.5rem;
 }
 
 .columns > div {
@@ -248,37 +266,45 @@ td {
   min-width: 0;
 }
 
-.columns > div > :first-child {
+:is(.content, .columns > div) > :first-child {
   margin-top: 0;
 }
 
 math[display='block'] {
-  margin: 24px 0;
+  margin: 1.5rem 0;
   overflow-x: auto;
 }
 
 @media (max-width: 520px) {
-  body {
-    padding-top: 28px;
-    font-size: 16px;
+  :root {
+    font-size: 100%;
   }
 
-  article h1 {
-    font-size: 26px;
+  body {
+    padding-top: 1.75rem;
   }
 
   .posts li {
     display: block;
-    padding: 9px 0;
+    padding: 0.5rem 0;
   }
 
   .posts time {
     display: block;
-    font-size: 14px;
     line-height: 1.5;
   }
 
   .columns {
     display: block;
+  }
+
+  /* 表格按内容宽度显示，超出屏幕时横向滚动 */
+  table {
+    width: max-content;
+  }
+
+  th,
+  td {
+    max-width: 14em;
   }
 }
