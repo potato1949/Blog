@@ -33,15 +33,12 @@ export const getServerSideProps: GetServerSideProps<TagProps> = async ({
   res
 }) => {
   const currentTag = (params.tag as string).toLowerCase()
-  const posts = await getAllPostsList()
+  const allPosts = await getAllPostsList()
+  const posts = allPosts.filter((post) =>
+    post.tags.some((tag) => tag.toLowerCase() === currentTag)
+  )
+  if (!posts.length) return { notFound: true }
+
   cachePage(res)
-  return {
-    props: {
-      tags: getAllTagsFromPosts(posts),
-      posts: posts.filter((post) =>
-        post.tags.some((tag) => tag.toLowerCase() === currentTag)
-      ),
-      currentTag
-    }
-  }
+  return { props: { tags: getAllTagsFromPosts(allPosts), posts, currentTag } }
 }
