@@ -33,8 +33,7 @@ const nextConfig = {
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;"
   },
   eslint: {
-    dirs: ['components', 'layouts', 'lib', 'pages'],
-    ignoreDuringBuilds: true
+    dirs: ['components', 'layouts', 'lib', 'pages']
   },
   async headers() {
     return [
@@ -48,9 +47,6 @@ const nextConfig = {
         ]
       }
     ]
-  },
-  typescript: {
-    ignoreBuildErrors: true
   }
 }
 
