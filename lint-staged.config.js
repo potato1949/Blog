@@ -1,4 +1,5 @@
+// Only touch staged files: format first, then lint what was formatted.
 module.exports = {
-  // Run ESLint on changes to JavaScript/TypeScript files
-  '*.@(ts|tsx)': (filenames) => ['pnpm run format']
+  '*.{js,mjs,ts,tsx}': ['prettier --write', 'eslint --fix'],
+  '*.json': 'prettier --write'
 }
