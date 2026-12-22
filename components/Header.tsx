@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { IoSunnyOutline, IoMoonSharp } from 'react-icons/io5'
 import { useTheme } from 'next-themes'
+import cs from 'classnames'
 import BLOG from '@/blog.config'
 import { useLocale } from '@/lib/locale'
 
@@ -27,7 +28,7 @@ const NavBar = () => {
               >
                 <Link
                   className='tracking-wider'
-                  target={link.external ? '_blank' : null}
+                  target={link.external ? '_blank' : undefined}
                   href={link.to}
                 >
                   {link.name}
@@ -40,47 +41,51 @@ const NavBar = () => {
   )
 }
 
-const Header = ({ fullWidth }) => {
-  const useSticky = !BLOG.autoCollapsedNavBar
-  const navRef = useRef(null)
-  const sentinalRef = useRef([])
-  const { theme, setTheme } = useTheme()
+interface HeaderProps {
+  fullWidth?: boolean
+  // Passed by Container, currently not rendered
+  navBarTitle?: string | null
+}
+
+const useSticky = !BLOG.autoCollapsedNavBar
+
+const Header = ({ fullWidth }: HeaderProps) => {
+  const sentinelRef = useRef<HTMLDivElement>(null)
+  const { resolvedTheme, setTheme } = useTheme()
   const [hasMounted, setHasMounted] = useState(false)
+  const [isStuck, setIsStuck] = useState(false)
+
+  // The theme is unknown on the server, so nothing that depends on it may be
+  // rendered before mount
+  const isDark = hasMounted && resolvedTheme === 'dark'
 
   useEffect(() => {
     setHasMounted(true)
   }, [])
 
-  const handler = ([entry]) => {
-    if (navRef && navRef.current && useSticky) {
-      if (!entry.isIntersecting && entry !== undefined) {
-        navRef.current?.classList.add('sticky-nav-full')
-      } else {
-        navRef.current?.classList.remove('sticky-nav-full')
-      }
-    } else {
-      navRef.current?.classList.add('remove-sticky')
-    }
-  }
+  // The nav bar is stuck once the sentinel above it has scrolled out of view
   useEffect(() => {
-    const obvserver = new window.IntersectionObserver(handler)
-    obvserver.observe(sentinalRef.current)
-    // Don't touch this, I have no idea how it works XD
-    // return () => {
-    //   if (sentinalRef.current) obvserver.unobserve(sentinalRef.current)
-    // }
-    /* eslint-disable-line */
-  }, [sentinalRef])
+    const sentinel = sentinelRef.current
+    if (!useSticky || !sentinel) return
+
+    const observer = new window.IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1]
+      if (entry) setIsStuck(!entry.isIntersecting)
+    })
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [])
 
   return (
     <>
-      <div className='observer-element h-4 md:h-12' ref={sentinalRef}></div>
+      <div className='observer-element h-4 md:h-12' ref={sentinelRef}></div>
       <div
-        className={`sticky-nav m-auto w-full h-6 flex flex-row justify-between items-center mb-4 md:mb-12 py-8 bg-opacity-60 ${
-          !fullWidth ? 'max-w-4xl px-4' : 'px-4 md:px-24'
-        }`}
+        className={cs(
+          'sticky-nav m-auto w-full h-6 flex flex-row justify-between items-center mb-4 md:mb-12 py-8 bg-opacity-60',
+          fullWidth ? 'px-4 md:px-24' : 'max-w-4xl px-4',
+          { 'sticky-nav-full': isStuck, 'remove-sticky': !useSticky }
+        )}
         id='sticky-nav'
-        ref={navRef}
       >
         <div className='flex items-center'>
           <Link
@@ -93,17 +98,21 @@ const Header = ({ fullWidth }) => {
         </div>
         <NavBar />
         <div>
-          <a
-            onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-            title={`Toggle dark mode - current ${theme}`}
-            className='hover:text-blue-400 cursor-pointer text-xl'
+          <button
+            type='button'
+            onClick={() =>
+              setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')
+            }
+            aria-label='Toggle dark mode'
+            title={
+              hasMounted
+                ? `Toggle dark mode - current ${resolvedTheme}`
+                : undefined
+            }
+            className='block hover:text-blue-400 cursor-pointer text-xl'
           >
-            {hasMounted && theme === 'dark' ? (
-              <IoMoonSharp />
-            ) : (
-              <IoSunnyOutline />
-            )}
-          </a>
+            {isDark ? <IoMoonSharp /> : <IoSunnyOutline />}
+          </button>
         </div>
       </div>
     </>

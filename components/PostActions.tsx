@@ -12,13 +12,19 @@ interface SocialLink {
   href?: string
 }
 
-const PostActions: React.FC<{ title: string }> = (props) => {
-  const { title } = props
+interface PostActionsProps {
+  title: string
+}
+
+const PostActions = ({ title }: PostActionsProps) => {
   const router = useRouter()
+  const shareUrl = `${BLOG.link}${router.asPath.split('#')[0]}`
   const socialLinks: SocialLink[] = [
     {
       name: 'twitter',
-      href: `https://twitter.com/intent/tweet?url=${BLOG.link}${router.asPath}&text=${title}`,
+      href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(
+        shareUrl
+      )}&text=${encodeURIComponent(title)}`,
       title: 'Twitter',
       icon: (
         <svg
@@ -30,7 +36,7 @@ const PostActions: React.FC<{ title: string }> = (props) => {
         </svg>
       )
     }
-  ].filter(Boolean)
+  ]
 
   return (
     <div

@@ -1,11 +1,24 @@
 import { useMemo } from 'react'
 import Link from 'next/link'
+import BLOG from '@/blog.config'
 
-const Tags = ({ tags, currentTag }) => {
+interface TagsProps {
+  // Tag name -> number of posts
+  tags?: Record<string, number>
+  currentTag?: string
+}
+
+const Tags = ({ tags, currentTag }: TagsProps) => {
   const sortedTagKeys = useMemo(() => {
-    return Object.keys(tags || {})?.sort((a) => {
-      return a === currentTag ? -1 : 0
-    })
+    if (!tags) return []
+    // Current tag first, then by post count, then by name. The locale is fixed
+    // so that the server and the browser agree on the order.
+    return Object.keys(tags).sort(
+      (a, b) =>
+        Number(b === currentTag) - Number(a === currentTag) ||
+        tags[b] - tags[a] ||
+        a.localeCompare(b, BLOG.lang)
+    )
   }, [tags, currentTag])
 
   if (!tags) return null
