@@ -1,50 +1,56 @@
 import { useMemo, useState, FC } from 'react'
-import pick from 'lodash.pick'
 import BlogPost from '@/components/BlogPost'
 import Container from '@/components/Container'
 import Tags from '@/components/Tags'
+import type { Post } from '@/lib/notion'
+
+/** How many posts the search page lists before anything is typed */
+const INITIAL_POSTS = 20
 
 interface SearchLayoutProps {
   title?: string
-  posts: any[]
-  tags: object
+  posts: Post[]
+  tags: Record<string, number>
+  /** Set on tag pages, which list all of the tag's posts without a search box */
   currentTag?: string
-  hiddenTags?: boolean
+}
+
+const matches = (post: Post, terms: string[]) => {
+  const content = [post.title, post.summary, ...post.tags]
+    .join(' ')
+    .toLowerCase()
+  return terms.every((term) => content.includes(term))
 }
 
 const SearchLayout: FC<SearchLayoutProps> = ({
   title,
-  hiddenTags = false,
   tags,
   posts,
   currentTag
 }) => {
   const [searchValue, setSearchValue] = useState('')
-  const filteredBlogPosts = useMemo(() => {
-    if (posts) {
-      return posts.filter((post) => {
-        const tagContent = post.tags ? post.tags.join(' ') : ''
-        const searchContent = post.title + post.summary + tagContent
-        return searchContent.toLowerCase().includes(searchValue.toLowerCase())
-      })
-    }
-    return []
-  }, [posts, searchValue])
+  const isTagPage = currentTag !== undefined
 
-  const filteredTags = useMemo(
-    () => (hiddenTags ? pick(tags, currentTag) : tags),
-    [hiddenTags, tags, currentTag]
-  )
+  const visiblePosts = useMemo(() => {
+    if (isTagPage) return posts
+    const terms = searchValue.toLowerCase().split(/\s+/).filter(Boolean)
+    return terms.length
+      ? posts.filter((post) => matches(post, terms))
+      : posts.slice(0, INITIAL_POSTS)
+  }, [isTagPage, posts, searchValue])
+
+  const visibleTags = useMemo(() => {
+    if (!isTagPage) return tags
+    return currentTag in tags ? { [currentTag]: tags[currentTag] } : {}
+  }, [isTagPage, tags, currentTag])
 
   return (
     <Container title={title}>
-      {!hiddenTags && (
+      {!isTagPage && (
         <div className='relative'>
           <input
             type='text'
-            placeholder={
-              currentTag ? `Search in #${currentTag}` : 'Search Articles'
-            }
+            placeholder='Search Articles'
             className='block w-full border px-4 py-2 border-black bg-white text-black dark:bg-night dark:border-white dark:text-white'
             onChange={(e) => setSearchValue(e.target.value)}
           />
@@ -64,12 +70,12 @@ const SearchLayout: FC<SearchLayoutProps> = ({
           </svg>
         </div>
       )}
-      <Tags tags={filteredTags} currentTag={currentTag} />
+      <Tags tags={visibleTags} currentTag={currentTag} />
       <div className={'article-container my-8'}>
-        {!filteredBlogPosts.length && (
+        {!visiblePosts.length && (
           <p className='text-gray-500 dark:text-gray-300'>No posts found.</p>
         )}
-        {filteredBlogPosts.slice(0, 20).map((post) => (
+        {visiblePosts.map((post) => (
           <BlogPost key={post.id} post={post} />
         ))}
       </div>

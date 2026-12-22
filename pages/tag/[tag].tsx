@@ -10,7 +10,6 @@ export default function Tag({ tags, posts, currentTag }) {
   return (
     <SearchLayout
       title={`${locale.TAG} ${currentTag} - ${BLOG.title}`}
-      hiddenTags
       tags={tags}
       posts={posts}
       currentTag={currentTag}
@@ -26,11 +25,8 @@ export async function getServerSideProps({ params, res }) {
   const currentTag = params.tag?.toLowerCase()
   const posts = await getAllPostsList({ includePages: false })
   const tags = getAllTagsFromPosts(posts)
-  const filteredPosts = posts.filter(
-    (post) =>
-      post &&
-      post.tags &&
-      post.tags?.map((t) => t?.toLowerCase()).includes(currentTag)
+  const filteredPosts = posts.filter((post) =>
+    post.tags.some((tag) => tag.toLowerCase() === currentTag)
   )
   res.setHeader(
     'Cache-Control',
