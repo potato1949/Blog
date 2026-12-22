@@ -2,7 +2,13 @@ import Link from 'next/link'
 import BLOG from '@/blog.config'
 import { useLocale } from '@/lib/locale'
 
-const Pagination = ({ page, showNext }) => {
+interface PaginationProps {
+  // A string when it comes straight from the route params
+  page: number | string
+  showNext: boolean
+}
+
+const Pagination = ({ page, showNext }: PaginationProps) => {
   const locale = useLocale()
   const currentPage = +page
   let additionalClassName = 'justify-between'
@@ -19,17 +25,15 @@ const Pagination = ({ page, showNext }) => {
               ? `${BLOG.path || '/'}`
               : `/page/${currentPage - 1}`
           }
+          rel='prev'
+          className='block'
         >
-          <button rel='prev' className='block cursor-pointer'>
-            ← {locale.PAGINATION.PREV}
-          </button>
+          ← {locale.PAGINATION.PREV}
         </Link>
       )}
       {showNext && (
-        <Link href={`/page/${currentPage + 1}`}>
-          <button rel='next' className='block cursor-pointer'>
-            {locale.PAGINATION.NEXT} →
-          </button>
+        <Link href={`/page/${currentPage + 1}`} rel='next' className='block'>
+          {locale.PAGINATION.NEXT} →
         </Link>
       )}
     </div>

@@ -1,6 +1,10 @@
 import BLOG from '@/blog.config'
 
-const Footer = ({ fullWidth }) => {
+interface FooterProps {
+  fullWidth?: boolean
+}
+
+const Footer = ({ fullWidth }: FooterProps) => {
   const d = new Date()
   const y = d.getFullYear()
   const from = +BLOG.since
