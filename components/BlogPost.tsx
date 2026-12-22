@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import BLOG from '@/blog.config'
-import dayjs from 'dayjs'
+import type { Post } from '@/lib/notion'
+import { formatDate } from '@/lib/utils'
 
-const BlogPost = ({ post }) => {
-  const date = post?.date?.start_date || post.createdTime
+const BlogPost = ({ post }: { post: Post }) => {
+  const date = formatDate(post.date)
   return (
     <Link href={`${BLOG.path}/${post.slug}`}>
       <article key={`${post.id}`} className='mb-6 md:mb-8'>
@@ -11,11 +12,11 @@ const BlogPost = ({ post }) => {
           <h2 className='text-lg md:text-xl font-medium mb-2 cursor-pointer text-black dark:text-gray-100'>
             {post.title}
           </h2>
-          {dayjs(date).isValid() ? (
+          {date && (
             <time className='shrink-0 text-gray-600 dark:text-gray-400'>
-              {dayjs(date).format(BLOG.dateFormat)}
+              {date}
             </time>
-          ) : null}
+          )}
         </header>
         <main>
           <p className='hidden md:block leading-8 text-gray-700 dark:text-gray-300'>

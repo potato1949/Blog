@@ -3,22 +3,21 @@ import Image from 'next/image'
 import { NotionRenderer } from 'react-notion-x'
 import { useTheme } from 'next-themes'
 import { ExtendedRecordMap } from 'notion-types'
-import type { TableOfContentsEntry } from 'notion-utils'
 import Container from '@/components/Container'
 import TagItem from '@/components/TagItem'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import BLOG from '@/blog.config'
-import dayjs from 'dayjs'
 import { useLocale } from '@/lib/locale'
-import { mapPageUrl, mapImageUrl } from '@/lib/utils'
+import type { PageMeta, Post } from '@/lib/notion'
+import { formatDate, mapPageUrl } from '@/lib/utils'
 import { useRouter } from 'next/router'
 import PostActions from '@/components/PostActions'
 import TableOfContent from '@/components/TableOfContent'
 
 const Comments = dynamic(() => import('@/components/Comments'))
 const Code = dynamic(() =>
-  import('react-notion-x/build/third-party/code').then(async (m) => {
+  import('react-notion-x/third-party/code').then(async (m) => {
     await Promise.all([
       import('prismjs/components/prism-bash'),
       import('prismjs/components/prism-diff'),
@@ -38,19 +37,16 @@ const Code = dynamic(() =>
       import('prismjs/components/prism-graphql'),
       import('prismjs/components/prism-solidity'),
       import('prismjs/components/prism-sql'),
-      import('prismjs/components/prism-wasm'),
-      import('prismjs/components/prism-yaml')
+      import('prismjs/components/prism-wasm')
     ])
     return m.Code
   })
 )
 const Collection = dynamic(() =>
-  import('react-notion-x/build/third-party/collection').then(
-    (m) => m.Collection
-  )
+  import('react-notion-x/third-party/collection').then((m) => m.Collection)
 )
 const Equation = dynamic(() =>
-  import('react-notion-x/build/third-party/equation').then((m) => m.Equation)
+  import('react-notion-x/third-party/equation').then((m) => m.Equation)
 )
 const TweetEmbed = dynamic(() => import('react-tweet-embed'), { ssr: false })
 
@@ -58,33 +54,28 @@ const Tweet = ({ id }: { id: string }) => {
   return <TweetEmbed tweetId={id} />
 }
 
-interface LayoutProps {
+interface LayoutProps extends PageMeta {
   blockMap: ExtendedRecordMap
-  frontMatter: any
-  fullWidth?: boolean
-  coverImage?: string
-  tableOfContent?: TableOfContentsEntry[]
+  frontMatter: Post
 }
 
 const Layout: React.FC<LayoutProps> = ({
-  children,
   coverImage,
   blockMap,
   tableOfContent,
   frontMatter,
-  fullWidth = false
+  fullWidth
 }) => {
   const locale = useLocale()
   const router = useRouter()
   const { theme } = useTheme()
-  const date = frontMatter?.date?.start_date || frontMatter.createdTime
+  const date = formatDate(frontMatter.date)
 
   const components = useMemo(
     () => ({
       Equation,
       Code,
       Collection,
-      nextImage: Image,
       nextLink: Link,
       Tweet
     }),
@@ -126,14 +117,8 @@ const Layout: React.FC<LayoutProps> = ({
                 </a>
                 <span className='block'>&nbsp;/&nbsp;</span>
               </div>
-              {dayjs(date).isValid() ? (
-                <div className='mr-2 mb-4 md:ml-0'>
-                  {dayjs(
-                    frontMatter?.date?.start_date || frontMatter.createdTime
-                  ).format(BLOG.dateFormat)}
-                </div>
-              ) : null}
-              {frontMatter.tags && (
+              {date && <div className='mr-2 mb-4 md:ml-0'>{date}</div>}
+              {frontMatter.tags.length > 0 && (
                 <div className='flex flex-nowrap max-w-full overflow-x-auto article-tags'>
                   {frontMatter.tags.map((tag) => (
                     <TagItem key={tag} tag={tag} />
@@ -142,16 +127,13 @@ const Layout: React.FC<LayoutProps> = ({
               )}
             </nav>
           )}
-          {children}
           {blockMap && (
             <div className={frontMatter.type !== 'Page' ? '-mt-4' : ''}>
               <NotionRenderer
                 recordMap={blockMap}
                 components={components}
                 mapPageUrl={mapPageUrl}
-                previewImages={!!blockMap.preview_images}
                 rootDomain={new URL(BLOG.link)?.host}
-                mapImageUrl={mapImageUrl}
                 darkMode={theme === 'dark'}
                 pageAside={false}
               />

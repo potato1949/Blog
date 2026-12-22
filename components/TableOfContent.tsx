@@ -1,13 +1,13 @@
 import { FC, useState, useEffect } from 'react'
 import cs from 'classnames'
 import throttle from 'lodash.throttle'
-import type { TableOfContentsEntry } from 'notion-utils'
+import type { TocItem } from '@/lib/notion'
 import { RiListCheck } from 'react-icons/ri'
 
 const throttleMs = 100
 
 const TableOfContent: FC<{
-  tableOfContent: Array<TableOfContentsEntry>
+  tableOfContent: TocItem[]
   className?: string
   mobile?: boolean
 }> = ({ className, tableOfContent }) => {
