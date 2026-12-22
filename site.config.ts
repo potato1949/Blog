@@ -1,5 +1,5 @@
 export const site = {
-  title: "VicYa's Blog",
+  title: 'vicya',
   description: '写写文章的地方',
   author: 'potato1949',
   url: 'https://www.vicya.com',

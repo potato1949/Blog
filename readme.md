@@ -1,4 +1,4 @@
-# VicYa's Blog
+# vicya
 
 用 Notion 写作的极简个人博客：[www.vicya.com](https://www.vicya.com)
 
